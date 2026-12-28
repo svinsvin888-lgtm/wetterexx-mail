@@ -48,6 +48,44 @@ def secure(resp):
     resp.headers.update({"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Permissions-Policy":"camera=(), microphone=(), geolocation=()"})
     return resp
 
+def headers(c, ids):
+    if not ids: return {}
+    status,rows=c.uid("fetch",",".join(map(str,sorted(ids))),
+                      "(UID FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])")
+    if status!="OK": raise imaplib.IMAP4.error("header fetch failed")
+    out={}
+    for i,row in enumerate(rows):
+        if not isinstance(row,tuple): continue
+        meta,raw=row
+        # Some IMAP servers return UID and FLAGS after the literal.
+        if i+1<len(rows) and isinstance(rows[i+1],bytes) and not re.match(rb"^\d+ \(",rows[i+1]):
+            meta+=b" "+rows[i+1]
+        match=re.search(rb"\bUID +(\d+)\b",meta,re.I)
+        if not match: raise imaplib.IMAP4.error("missing UID")
+        uid=int(match[1])
+        if uid not in ids: continue
+        m=BytesParser(policy=policy.default).parsebytes(raw,headersonly=True)
+        out[uid]=dict(id=uid,subject=str(m.get("Subject") or "Без темы")[:250],
+            sender=str(m.get("From") or "Без имени")[:180],date=str(m.get("Date") or "")[:55],
+            unread=b"\\seen" not in meta.lower(),star=b"\\flagged" in meta.lower())
+    return out
+
+def lists(c,tab,before):
+    flags={"all":"ALL","new":"UNSEEN","star":"FLAGGED"}
+    def search(k):
+        status,rows=c.uid("search",None,flags[k])
+        if status!="OK": raise imaplib.IMAP4.error("search failed")
+        return sorted((int(x) for x in rows[0].split() if not before or int(x)<before),reverse=True)
+    pages={tab:search(tab)} if before else {"all":search("all")}
+    if not before and len(pages["all"])>12:
+        for k in ("new","star"): pages[k]=search(k)
+    found=headers(c,{uid for ids in pages.values() for uid in ids[:12]})
+    if not before and len(pages)==1:
+        for k,field in (("new","unread"),("star","star")):
+            pages[k]=[uid for uid in pages["all"] if uid in found and found[uid][field]]
+    return {k:dict(items=[found[uid] for uid in ids[:12] if uid in found],
+                   more=ids[11] if len(ids)>12 else 0) for k,ids in pages.items()}
+
 def fetch(c,uid,full=False):
     section="<0.1500000>" if full else ""
     key="" if full else "HEADER.FIELDS (FROM SUBJECT DATE)"
@@ -106,16 +144,12 @@ def api():
             if c.select("INBOX")[0]!="OK":return err("Входящие недоступны.")
             version=c.response("UIDVALIDITY")[1][0].decode()
             if action=="list":
-                flag={"star":"FLAGGED","new":"UNSEEN"}.get(data.get("filter"),"ALL")
-                status,rows=c.uid("search",None,flag)
-                if status!="OK":return err("Не удалось загрузить список.")
-                ids=[int(x) for x in rows[0].split()][::-1]
-                before=int(data.get("before") or 0)
-                page=[i for i in ids if not before or i<before]
-                items=[fetch(c,i) for i in page[:12]]
+                tab=data.get("filter","all")
+                if tab not in ("all","new","star"):return err("Неизвестный раздел.")
+                pages=lists(c,tab,int(data.get("before") or 0))
                 if not ticket:
                     ticket=vault(user).encrypt(json.dumps([address,password]).encode()).decode()
-                return jsonify(ticket=ticket,address=address,items=[x for x in items if x],more=page[11] if len(page)>12 else 0,total=len(ids),version=version)
+                return jsonify(ticket=ticket,address=address,pages=pages,version=version)
             mid=str(data.get("id",""))
             if not re.fullmatch("[1-9][0-9]{0,9}",mid) or version!=data.get("version"):return err("Обнови список писем.")
             item=fetch(c,int(mid),True) if action=="open" else {}
@@ -256,7 +290,7 @@ input::placeholder{color:var(--dim)}
 .bar{margin-top:22px}
 form{padding-top:23px}
 #view{overflow-wrap:anywhere}
-#view .msg{animation-duration:.46s}
+#view .msg{animation-duration:.22s}
 #view .box{animation-duration:.45s}
 #view .box:nth-child(2){animation-delay:55ms}
 #view .box:nth-child(3){animation-delay:110ms}
@@ -381,6 +415,7 @@ function restore(raw){
  }catch{boxes=[]}
 }
 function selectBox(box){
+ pages={};stopSync()
  epoch++;ticket=box?.ticket||'';address=box?.address||'';saved=!!box?.keep
  items=[];more=0;version='';filter='all'
 }
@@ -433,9 +468,53 @@ function login(){
  eye.onclick=()=>{const hide=field.type==='text';field.type=hide?'password':'text';eye.innerHTML=icon(hide?'eye':'hide');eye.setAttribute('aria-label',hide?'Показать пароль':'Скрыть пароль')}
  v.querySelector('form').onsubmit=e=>{e.preventDefault();if(!busy)load(false,{address:el('addr').value.trim(),password:field.value},el('keep').checked,'all')}
 }
+let pages={},updated=0,pending=null
+function stopSync(){
+ pending?.abort();pending=null
+}
+function activate(tab){
+ filter=tab;items=pages[tab].items;more=pages[tab].more
+}
+function switchTab(tab){
+ if(!pages[tab])return load(false,null,false,tab)
+ if(tab!==filter){activate(tab);inbox()}
+ if(Date.now()-updated>30000&&!pending)syncLists()
+}
+async function syncLists(){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),16000)
+ pending=ctl
+ try{
+  const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({auth:tg.initData,ticket,action:'list',filter,version}),signal:ctl.signal})
+  const r=await res.json()
+  if(pending!==ctl||busy||page!=='inbox')return
+  if(!res.ok){
+   if(res.status===403||res.status===410){await logout(true);return}
+   throw Error()
+  }
+  if(r.address!==address||r.ticket!==ticket)return
+  const redraw=r.version!==version||JSON.stringify(pages[filter])!==JSON.stringify(r.pages[filter])
+  version=r.version;pages=r.pages;updated=Date.now();activate(filter)
+  if(redraw)inbox()
+ }catch{
+  if(pending===ctl&&page==='inbox')note.textContent='Не удалось обновить письма. Показан предыдущий список.'
+ }finally{clearTimeout(timer);if(pending===ctl)pending=null}
+}
+function updateFlags(m){
+ for(const [tab,list] of Object.entries(pages)){
+  const match=tab==='all'||(tab==='new'?m.unread:m.star)
+  const index=list.items.findIndex(x=>x.id===m.id)
+  if(index>=0){
+   if(match)Object.assign(list.items[index],m)
+   else list.items.splice(index,1)
+  }else if(match&&(!list.more||m.id>list.more)){
+   list.items.push({...m});list.items.sort((a,b)=>b.id-a.id)
+  }
+ }
+}
 async function request(action,data,done){
  if(busy)return
- busy=true;document.body.classList.add('loading');note.textContent=''
+ stopSync();busy=true;document.body.classList.add('loading');note.textContent=''
  const n=epoch,ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),35000)
  try{
  const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({auth:tg.initData,ticket,action,version,...data}),signal:ctl.signal})
@@ -454,7 +533,11 @@ function load(append=false,credentials=null,keep=false,tab=filter){
   if(append&&version!==r.version){note.textContent='Обнови список';return}
   const previous=ticket
   ticket=r.ticket;address=r.address;filter=tab
-  items=append?items.concat(r.items):r.items;more=r.more;version=r.version
+  if(append){
+   const next=r.pages[tab],seen=new Set(items.map(x=>x.id))
+   pages[tab]={items:items.concat(next.items.filter(x=>!seen.has(x.id))),more:next.more}
+  }else{pages=r.pages;updated=Date.now()}
+  version=r.version;activate(tab)
   if(credentials){el('pw').value='';saved=keep}
   const changed=credentials||boxes[0]?.ticket!==ticket||boxes[0]?.address!==address
   boxes=boxes.filter(b=>b.address!==address&&(credentials||b.ticket!==previous))
@@ -471,7 +554,7 @@ function shortDate(t){
 function inbox(){
  show('inbox','<div class="bar"><h1>Входящие</h1></div><button class="clip" id="address"></button><div class="tabs"></div><div id="letters"></div>')
  el('address').textContent=address;el('address').onclick=()=>{if(!busy)account()};v.querySelector('.bar').append(button('Обновить',()=>load(),'icon','refresh'))
- for(let [k,label] of [['all','Все'],['new','Новые'],['star','Избранное']])v.querySelector('.tabs').append(button(label,()=>load(false,null,false,k),filter===k?'on':''))
+ for(let [k,label] of [['all','Все'],['new','Новые'],['star','Избранное']])v.querySelector('.tabs').append(button(label,()=>switchTab(k),filter===k?'on':''))
  if(!items.length)el('letters').innerHTML='<div class="empty">'+({all:'Пока нет писем',new:'Всё прочитано',star:'Нет избранных писем'}[filter])+'</div>'
  for(const item of items){
   const b=button(item.subject,()=>openMail(item),'msg')
@@ -479,21 +562,21 @@ function inbox(){
   const name=b.querySelector('span');name.textContent=item.sender.replace(/\s*<[^>]+>$/,'').replace(/^"|"$/g,'')||item.sender
   if(item.unread)name.classList.add('fresh')
   b.querySelector('small').textContent=(item.star?'★  ':'')+shortDate(item.date);b.lastChild.textContent=item.subject
-  b.style.animationDelay=Math.min(8,el('letters').childElementCount)*35+'ms';el('letters').append(b)
+  b.style.animationDelay=Math.min(4,el('letters').childElementCount)*14+'ms';el('letters').append(b)
  }
  if(more)v.append(button('Показать ещё',()=>load(true),'line'))
 }
 function openMail(m){
  request('open',{id:m.id},r=>{
-  m.unread=false;m.star=r.star
+  m.unread=false;m.star=r.star;updateFlags(m)
   show('letter','<div class="row"></div><div class="detail"><h2></h2><p></p><small></small></div><article></article>')
-  let star=button('Избранное',()=>request(m.star?'unstar':'star',{id:m.id},()=>{m.star=!m.star;star.innerHTML=icon('star',m.star)}),'icon','star')
+  let star=button('Избранное',()=>request(m.star?'unstar':'star',{id:m.id},()=>{m.star=!m.star;updateFlags(m);star.innerHTML=icon('star',m.star)}),'icon','star')
   star.innerHTML=icon('star',m.star)
   v.querySelector('.row').append(button('‹  Входящие',back),star)
   v.querySelector('h2').textContent=r.subject;v.querySelector('p').textContent=r.sender;v.querySelector('small').textContent=r.date
   v.querySelector('article').textContent=r.body+(r.cut?'\nПоказана часть письма.':'')
   for(let url of r.links){let b=button(url,()=>{if(confirm('Открыть ссылку из письма?\n'+url))tg.openLink(url)},'link');b.insertAdjacentHTML('beforeend',icon('link'));v.append(b)}
-  v.append(button('Отметить непрочитанным',()=>request('unread',{id:m.id},()=>{m.unread=true;inbox()}),'line'))
+  v.append(button('Отметить непрочитанным',()=>request('unread',{id:m.id},()=>{m.unread=true;updateFlags(m);inbox()}),'line'))
  })
 }
 async function start(){
