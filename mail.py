@@ -184,9 +184,52 @@ article{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.62;padding:22p
 #view .detail{padding:22px 0}
 body.loading:before{content:'';position:fixed;top:0;left:0;right:0;height:2px;background:#fff;animation:wait 1s infinite alternate}
 @keyframes wait{from{opacity:.1}to{opacity:1}}
+:root{--ease:cubic-bezier(.2,.8,.2,1)}
+main{position:relative;z-index:1}
+header{height:92px;border:0;position:relative}
+.brand{font-size:18px}
+#ridge{position:absolute;bottom:0;left:-22px;width:calc(100% + 44px);height:83px;z-index:-1;pointer-events:none}
+#snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;mask-image:linear-gradient(black,transparent 58%);-webkit-mask-image:linear-gradient(black,transparent 58%)}
+#snow i{position:absolute;top:-6px;background:white;border-radius:100%;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(32px,62vh)}}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes reveal{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes drain{to{transform:scaleX(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+button,input{transition:background .22s,color .22s,transform .28s var(--ease),opacity .22s,border-color .22s}
+button:active{transform:scale(.965)}
+.msg,.box{animation:enter .42s var(--ease) backwards}
+.primary{border-radius:16px;margin:20px 0}
+form{padding-top:32px}form h1{margin-bottom:26px}
+.tabs .on{position:relative;border-color:transparent}
+.tabs .on:after{content:'';position:absolute;bottom:-2px;inset-inline:0;height:2px;background:white;animation:reveal .32s var(--ease)}
+#address{color:#bbb;max-width:100%;min-height:36px;font-size:14px}
+#address:after{content:'⌄';padding-left:7px}
+.box{justify-content:flex-start;gap:12px;font-size:14px;min-height:72px}
+.box .clip{flex:1}
+.avatar{display:grid;place-items:center;background:#242424;color:#fff;border-radius:50%;width:36px;height:36px;font-weight:bold;flex:none}
+.current .avatar{background:white;color:black}
+#actions .icon{border:1px solid #444;border-radius:50%;background:#111;width:40px;min-height:40px;margin:0}
+.loading .bar svg{animation:spin 1s linear infinite}
+#promo{position:fixed;inset:0;background:radial-gradient(ellipse at center,#202020,#060606 72%);z-index:9;display:grid;place-items:center;transition:opacity .24s}
+#promo div{text-align:center;animation:reveal .65s var(--ease)}
+#promo svg{display:block;width:76px;height:86px;margin:0 auto 18px}
+#promo strong{font-size:clamp(34px,10vw,50px);letter-spacing:-.06em}
+#promo small{position:absolute;top:24px;left:22px}
+#skip{position:absolute;top:12px;right:22px;font-size:14px}
+#promo:after{content:'';position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));background:#fff;width:132px;height:2px;animation:drain 2s linear forwards;transform-origin:left}
+#promo.done{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}#snow{display:none}}
 </style></head>
-<body><main>
-<header><div class="brand"><svg viewBox="0 0 38 26" fill="currentColor"><path d="M0 2h6l6 15L18 2h3l6 15 5-15h6l-9 22h-5l-5-13-5 13H9Z"/></svg>Wetterexx Mail</div><div id="actions"></div></header>
+<body><div id="promo"><small>Реклама</small><button id="skip">Пропустить ›</button><div><svg viewBox="0 0 80 90" fill="none"><path d="M40 4L74 17V40Q74 67 40 85Q6 67 6 40V17Z" stroke="white" stroke-width="3"/><path fill="white" d="M26 27H60L54 36H36V42H51L45 51H36V60L26 66Z"/></svg><strong>FLAFYVPN</strong></div></div>
+<div id="snow" aria-hidden="true"></div><main>
+<header><svg id="ridge" aria-hidden="true" viewBox="0 0 400 83" preserveAspectRatio="none"><defs><path id="pine" d="M0 0L-5 12H-3L-8 21H-5L-11 32H11L5 21H8L3 12H5Z"/></defs>
+<circle cx="301" cy="33" r="13" fill="#eee"/><circle cx="307" cy="28" r="12" fill="#0a0a0a"/>
+<path fill="#292929" d="M0 82L95 73L135 77L201 62L223 69L261 47L288 65L337 50L400 75V83H0Z"/>
+<path fill="#aaa" d="M241 59L261 47L281 60L265 54L269 59L258 52L254 56L254 54Z"/>
+<g fill="#555"><use href="#pine" x="30" y="52"/><use href="#pine" x="46" y="59"/><use href="#pine" x="360" y="48"/><use href="#pine" x="377" y="39"/><use href="#pine" x="394" y="52"/></g>
+<path fill="#151515" stroke="#777" d="M-5 69Q103 84 190 76T305 73T408 60V90H-5Z"/></svg>
+<div class="brand"><svg viewBox="0 0 38 26" fill="currentColor"><path d="M0 2h6l6 15L18 2h3l6 15 5-15h6l-9 22h-5l-5-13-5 13H9Z"/></svg>Wetterexx Mail</div><div id="actions"></div></header>
 <div id="note" role="status"></div><div id="view"></div></main>
 <script nonce="NONCE">
 const tg=window.Telegram?.WebApp, el=id=>document.getElementById(id), v=el('view'), note=el('note'), actions=el('actions')
@@ -212,10 +255,6 @@ async function readTicket(){
  if(mode==='local')return local(key)||''
  try{return await secure('getItem')||''}catch{return local(key)||''}
 }
-async function remember(){
- try{await secure('setItem',ticket);mark(key,null);mark(key+'_mode','native');return true}
- catch{return mark(key,ticket)&&mark(key+'_mode','local')}
-}
 async function forget(){
  const prev=local(key+'_mode')
  mark(key+'_mode','out');mark(key,null)
@@ -224,20 +263,96 @@ async function forget(){
 }
 function show(where,html){
  page=where;note.textContent='';actions.replaceChildren();v.innerHTML=html;scrollTo(0,0)
- if(ticket&&where!=='settings')actions.append(button('Аккаунт',account,'icon','user'))
- if(tg?.BackButton){if(['letter','settings'].includes(where))tg.BackButton.show();else tg.BackButton.hide()}
+ if(!reduced.matches&&v.animate)v.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})
+ if(where==='login'&&ticket)actions.append(button('Назад',account))
+ else if(ticket&&where!=='settings'&&where!=='exit')actions.append(button('Аккаунт',account,'icon','user'))
+ if(tg?.BackButton){if(['letter','settings'].includes(where)||(where==='login'&&ticket))tg.BackButton.show();else tg.BackButton.hide()}
 }
-function back(){if(!busy&&ticket)inbox()}
-async function logout(){
- busy=true;epoch++;ticket='';address='';items=[];more=0;version='';filter='all';saved=false
- show('exit','<p>Выходим…</p>');const ok=await forget();busy=false;login()
- if(!ok)note.textContent='Не удалось подтвердить очистку хранилища Telegram. Проверь вход после закрытия.'
+function back(){if(!busy&&ticket){if(page==='login')account();else if(version)inbox();else switchTo(boxes.find(b=>b.ticket===ticket))}}
+const promo=el('promo'),main=document.querySelector('main')
+main.inert=true
+function dismiss(){
+ if(promo.classList.contains('done'))return
+ promo.classList.add('done');main.inert=false;setTimeout(()=>promo.remove(),250)
+}
+el('skip').onclick=dismiss;setTimeout(dismiss,2000)
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let snowy=local('winter')!=='off',boxes=[]
+function snow(){
+ const sky=el('snow');sky.replaceChildren()
+ if(!snowy||reduced.matches)return
+ for(let i=0;i<62;i++){
+  const dot=document.createElement('i'),size=1+Math.random()*2.4
+  dot.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(Math.random()*108-8)+'%;opacity:'+size*.23+';animation-duration:'+(26/size)+'s;animation-delay:-'+Math.random()*30+'s'
+  sky.append(dot)
+ }
+}
+snow();reduced.addEventListener?.('change',snow)
+async function persist(){
+ const rows=boxes.filter(b=>b.keep)
+ if(!rows.length)return local(key+'_mode')==='out'||await forget()
+ const payload=JSON.stringify(rows.map(b=>[b.address,b.ticket]))
+ if(local(key+'_mode')!=='local'){
+  try{await secure('setItem',payload);mark(key,null);mark(key+'_mode','native');return true}catch{}
+ }
+ return mark(key,payload)&&mark(key+'_mode','local')
+}
+function restore(raw){
+ if(!raw)return
+ if(raw[0]!=='['){boxes=[{address:'',ticket:raw,keep:true}];return}
+ try{
+  boxes=JSON.parse(raw).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string'&&x[1]).map(([address,ticket])=>({address,ticket,keep:true}))
+ }catch{boxes=[]}
+}
+function selectBox(box){
+ epoch++;ticket=box?.ticket||'';address=box?.address||'';saved=!!box?.keep
+ items=[];more=0;version='';filter='all'
+}
+function switchTo(box){
+ selectBox(box)
+ show('restore','<p class="detail">Открываем почту…</p>')
+ v.append(button('Обновить',()=>load(),'line'),button('Мои ящики',account,'line'))
+ load()
+}
+async function logout(expired=false){
+ busy=true
+ boxes=boxes.filter(b=>b.ticket!==ticket)
+ selectBox(boxes[0])
+ show('exit','<p>Обновляем список…</p>')
+ const ok=await persist();busy=false
+ if(ticket)account();else login()
+ if(expired)note.textContent='Вход в этот ящик истёк. Добавь его заново.'
+ if(!ok)note.textContent='Не удалось обновить сохранённые ящики. Проверь хранилище Telegram.'
+}
+function account(){
+ show('settings','<div class="detail"><h2>Мои ящики</h2></div><div id="boxes"></div><div id="controls"></div>')
+ actions.append(button('Назад',back))
+ for(const box of boxes){
+  const active=box.ticket===ticket
+  const b=button(box.address||'Сохранённая почта',()=>switchTo(box),'line box'+(active?' current':''))
+  b.innerHTML='<span class="avatar"></span><span class="clip"></span><span></span>'
+  b.firstChild.textContent=box.address.charAt(0).toUpperCase()||'W'
+  b.children[1].textContent=box.address||'Сохранённая почта'
+  b.lastChild.textContent=active?'✓':'›'
+  el('boxes').append(b)
+ }
+ const toggle=button(saved?'Не запоминать этот ящик':'Запомнить на 30 дней',async()=>{
+  busy=true
+  const box=boxes.find(b=>b.ticket===ticket)
+  box.keep=!saved
+  if(await persist()){saved=box.keep;account()}else{box.keep=saved;note.textContent='Не удалось изменить настройку.'}
+  busy=false
+ },'line')
+ el('controls').append(button('＋ Добавить ящик',login,'primary'),
+ button(snowy?'Выключить снег':'Включить снег',()=>{snowy=!snowy;mark('winter',snowy?'on':'off');snow();account()},'line'),
+ toggle,button('Выйти из выбранного ящика',()=>{if(confirm('Забыть '+address+' на этом устройстве?'))logout()},'line'))
 }
 function login(){
  show('login',`<form><h1>Вход в почту</h1><label for="addr">Адрес почты</label><input id="addr" placeholder="name@flafy.aclclouds.online" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="pw">Пароль</label><div class="secret"><input id="pw" autocomplete="current-password" type="password" placeholder="Введите пароль" required><button type="button" aria-label="Показать пароль">${icon('eye')}</button></div><label class="check"><input id="keep" type="checkbox" checked>Запомнить на 30 дней</label><button class="primary">Войти</button><p class="note">На чужом устройстве отключи сохранение входа.</p></form>`)
+ if(ticket)v.querySelector("h1").textContent="Добавить ящик"
  const field=el('pw'),eye=v.querySelector('.secret button')
  eye.onclick=()=>{const hide=field.type==='text';field.type=hide?'password':'text';eye.innerHTML=icon(hide?'eye':'hide');eye.setAttribute('aria-label',hide?'Показать пароль':'Скрыть пароль')}
- v.querySelector('form').onsubmit=e=>{e.preventDefault();if(!busy)load(false,{address:el('addr').value.trim(),password:field.value},el('keep').checked)}
+ v.querySelector('form').onsubmit=e=>{e.preventDefault();if(!busy)load(false,{address:el('addr').value.trim(),password:field.value},el('keep').checked,'all')}
 }
 async function request(action,data,done){
  if(busy)return
@@ -248,7 +363,7 @@ async function request(action,data,done){
  const result=await r.json()
  if(n!==epoch)return
  if(!r.ok){
-  if(r.status===410||r.status===403){if(ticket)await logout()}
+  if(r.status===410||r.status===403){if(ticket&&!data.address){await logout(true);return}}
   throw Error(result.error||'Ошибка сервера')
  }
  await done(result)
@@ -256,13 +371,17 @@ async function request(action,data,done){
  finally{busy=false;clearTimeout(timer);document.body.classList.remove('loading')}
 }
 function load(append=false,credentials=null,keep=false,tab=filter){
- request('list',{filter:tab,before:append?more:0,...credentials},async r=>{
+ request('list',{filter:tab,before:append?more:0,...(credentials?{...credentials,ticket:'',version:''}:{})},async r=>{
   if(append&&version!==r.version){note.textContent='Обнови список';return}
+  const previous=ticket
   ticket=r.ticket;address=r.address;filter=tab
   items=append?items.concat(r.items):r.items;more=r.more;version=r.version
-  if(credentials){el('pw').value='';saved=keep?await remember():false;if(!keep)await forget()}
+  if(credentials){el('pw').value='';saved=keep}
+  const changed=credentials||boxes[0]?.ticket!==ticket||boxes[0]?.address!==address
+  boxes=boxes.filter(b=>b.address!==address&&(credentials||b.ticket!==previous))
+  boxes.unshift({address,ticket,keep:saved})
   inbox()
-  if(credentials&&keep&&!saved)note.textContent='Хранилище недоступно. Вход сохранён только до закрытия.'
+  if(changed&&!await persist())note.textContent='Не удалось обновить сохранённые ящики на устройстве.'
  })
 }
 function shortDate(t){
@@ -271,8 +390,8 @@ function shortDate(t){
  return d.toLocaleString('ru-RU',d.toDateString()===new Date().toDateString()?{hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'short'})
 }
 function inbox(){
- show('inbox','<div class="bar"><h1>Входящие</h1></div><small class="clip" id="address"></small><div class="tabs"></div><div id="letters"></div>')
- el('address').textContent=address;v.querySelector('.bar').append(button('Обновить',()=>load(),'icon','refresh'))
+ show('inbox','<div class="bar"><h1>Входящие</h1></div><button class="clip" id="address"></button><div class="tabs"></div><div id="letters"></div>')
+ el('address').textContent=address;el('address').onclick=()=>{if(!busy)account()};v.querySelector('.bar').append(button('Обновить',()=>load(),'icon','refresh'))
  for(let [k,label] of [['all','Все'],['new','Новые'],['star','Избранное']])v.querySelector('.tabs').append(button(label,()=>load(false,null,false,k),filter===k?'on':''))
  if(!items.length)el('letters').innerHTML='<div class="empty">'+({all:'Пока нет писем',new:'Всё прочитано',star:'Нет избранных писем'}[filter])+'</div>'
  for(const item of items){
@@ -281,7 +400,7 @@ function inbox(){
   const name=b.querySelector('span');name.textContent=item.sender.replace(/\s*<[^>]+>$/,'').replace(/^"|"$/g,'')||item.sender
   if(item.unread)name.classList.add('fresh')
   b.querySelector('small').textContent=(item.star?'★  ':'')+shortDate(item.date);b.lastChild.textContent=item.subject
-  el('letters').append(b)
+  b.style.animationDelay=Math.min(8,el('letters').childElementCount)*35+'ms';el('letters').append(b)
  }
  if(more)v.append(button('Показать ещё',()=>load(true),'line'))
 }
@@ -298,21 +417,13 @@ function openMail(m){
   v.append(button('Отметить непрочитанным',()=>request('unread',{id:m.id},()=>{m.unread=true;inbox()}),'line'))
  })
 }
-function account(){
- show('settings','<div class="detail"><h2>Аккаунт</h2><p></p></div><div id="controls"></div><p class="note">Сброс пароля доступен владельцу в разделе Mailboxes на сайте FounderMail.</p>')
- actions.append(button('Назад',back));v.querySelector('p').textContent=address
- const toggle=button('',async()=>{busy=true;try{if(saved){await forget();saved=false}else saved=await remember();account();if(!saved)note.textContent='После закрытия понадобится пароль.'}finally{busy=false}},'line')
- toggle.textContent=saved?'Не запоминать вход':'Запомнить вход'
- el('controls').append(toggle,button('Выйти и забыть ящик',logout,'line'))
-}
 async function start(){
  if(!tg?.initData){show('blocked','<h2 class="detail">Открой Wetterexx Mail в Telegram</h2>');return}
  tg.ready();tg.expand();tg.BackButton?.onClick(back)
  if(tg.isVersionAtLeast?.('6.9')){tg.setHeaderColor('#0a0a0a');tg.setBackgroundColor('#0a0a0a')}
  show('restore','<p class="detail">Открываем почту…</p>')
- ticket=await readTicket()
- if(!ticket){login();return}
- saved=true;v.innerHTML='<p class="detail">Сохранённый вход</p>';v.append(button('Повторить загрузку',()=>load(),'line'),button('Войти в другой ящик',logout,'line'));load()
+ restore(await readTicket())
+ if(boxes.length)switchTo(boxes[0]);else login()
 }
 start()
 </script></body></html>'''
