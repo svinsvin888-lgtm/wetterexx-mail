@@ -222,7 +222,7 @@ body.loading:before{content:'';position:fixed;top:0;left:0;right:0;height:2px;ba
 main{position:relative;z-index:1}
 header{height:92px;border:0;position:relative}
 .brand{font-size:18px}
-#ridge{position:absolute;bottom:0;left:-22px;width:calc(100% + 44px);height:83px;z-index:-1;pointer-events:none}
+#ridge{position:absolute;bottom:0;left:-22px;width:calc(100% + 44px);height:83px;z-index:1;pointer-events:none}
 #snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;mask-image:linear-gradient(black,transparent 58%);-webkit-mask-image:linear-gradient(black,transparent 58%)}
 #snow i{position:absolute;top:-6px;background:white;border-radius:100%;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(32px,62vh)}}
@@ -264,7 +264,7 @@ header{height:clamp(150px,45vw,205px);align-items:flex-start;padding-top:12px;ga
 #ridge{height:100%;width:100%;left:0;overflow:visible}
 #scene{position:absolute;inset:0 -22px;z-index:-1;background:linear-gradient(var(--sky) 32%,var(--low));overflow:hidden;border-radius:0 0 24px 24px}
 #scene:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 68% 63%,#ffddb233,transparent 24%)}
-#snow{position:absolute;z-index:2;mask-image:none;-webkit-mask-image:none}
+#snow{position:absolute;z-index:3;mask-image:none;-webkit-mask-image:none}
 #snow i{animation-name:drift}
 @keyframes drift{to{transform:translate(24px,230px)}}
 #actions .icon,#theme{border:1px solid #ffffff36;background:#ffffff12;width:40px;min-height:40px;border-radius:50%;margin:2px 0}
@@ -298,10 +298,10 @@ form{padding-top:23px}
 @media(max-width:355px){main{padding-inline:15px}#scene{inset-inline:-15px}.brand svg{width:23px}.tabs{gap:15px}}
 @media(max-height:550px){header{height:114px}#ridge{height:80%}}
 #scene{background:linear-gradient(#111c33 32%,#526581);border-radius:0}
-#scene:before{content:'';position:absolute;inset:0;background:linear-gradient(#c3e3fb 32%,#ffedd5);opacity:0;transition:opacity .55s}
+#scene:before{z-index:0;content:'';position:absolute;inset:0;background:linear-gradient(#c3e3fb 32%,#ffedd5);opacity:0;transition:opacity .55s}
 .day #scene:before{opacity:1}
 #ridge{bottom:-1px;height:calc(100% + 1px)}
-#scene:after{bottom:1px}
+#scene:after{z-index:2;bottom:1px}
 @media(max-height:550px){#ridge{height:80%}}
 </style></head>
 <body><div id="promo"><small>Реклама</small><button id="skip">Пропустить ›</button><div><svg viewBox="0 0 80 90" fill="none"><path d="M40 4L74 17V40Q74 67 40 85Q6 67 6 40V17Z" stroke="white" stroke-width="3"/><path fill="white" d="M26 27H60L54 36H36V42H51L45 51H36V60L26 66Z"/></svg><strong>FLAFYVPN</strong></div></div>
