@@ -115,12 +115,38 @@ def fetch(c,uid,full=False):
                 data.update(body=body[:40000],links=links,cut=len(row[1])>=1500000 or len(body)>40000)
             return data
 
+from urllib.request import Request, urlopen
+
+def subscription(uid):
+    body=json.dumps({"chat_id":"@wetterexx","user_id":uid}).encode()
+    try:
+        req=Request("https://api.telegram.org/bot"+TOKEN+"/getChatMember",
+                    data=body,headers={"Content-Type":"application/json"})
+        with urlopen(req,timeout=5) as response:
+            result=json.load(response)
+        if result.get("ok") is not True: return None
+        member=result["result"]
+        if member["user"]["id"]!=uid: return None
+        status=member["status"]
+        if status=="restricted":return member.get("is_member") is True
+        if status in ("creator","administrator","member"):return True
+        if status in ("left","kicked"):return False
+    except Exception:
+        return None
+
 @app.post("/api")
 def api():
     data=request.get_json(silent=True)
     if not isinstance(data,dict):return err("Ошибка запроса")
     user=verify(data.get("auth",""))
     if not user:return err("Открой почту заново из Telegram.",401)
+    if not allowed(("check",user),60,60):return err("Слишком часто. Подожди минуту.",429)
+    member=subscription(user)
+    if member is None:
+        return jsonify(gate=True,error="Не удалось проверить подписку. Попробуй ещё раз через минуту."),503
+    if not member:
+        return jsonify(gate=True,error="Чтобы открыть почту, подпишись на @wetterexx."),403
+    if data.get("action")=="membership":return jsonify(ok=True)
     address=str(data.get("address","")).strip().lower()
     password=data.get("password")
     ticket=data.get("ticket")
@@ -494,6 +520,7 @@ async function syncLists(){
    body:JSON.stringify({auth:tg.initData,ticket,action:'list',filter,version}),signal:ctl.signal})
   const r=await res.json()
   if(pending!==ctl||busy||page!=='inbox')return
+  if(r.gate){gate(r.error);return}
   if(!res.ok){
    if(res.status===403||res.status===410){await logout(true);return}
    throw Error()
@@ -526,6 +553,7 @@ async function request(action,data,done){
  const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({auth:tg.initData,ticket,action,version,...data}),signal:ctl.signal})
  const result=await r.json()
  if(n!==epoch)return
+ if(result.gate){gate(result.error);return}
  if(!r.ok){
   if(r.status===410||r.status===403){if(ticket&&!data.address){await logout(true);return}}
   throw Error(result.error||'Ошибка сервера')
@@ -585,14 +613,32 @@ function openMail(m){
   v.append(button('Отметить непрочитанным',()=>request('unread',{id:m.id},()=>{m.unread=true;updateFlags(m);inbox()}),'line'))
  })
 }
+function gate(reason){
+ selectBox(null)
+ boxes=[]
+ show('blocked','<div class="detail"><h2>Подписка на канал</h2><p></p></div>')
+ v.querySelector('p').textContent=reason
+ v.append(button('Подписаться  ↗',()=>tg.openTelegramLink('https://t.me/wetterexx'),'primary'),button('Проверить подписку',verifyAccess,'line'))
+}
+async function verifyAccess(){
+ if(busy)return
+ busy=true
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),16000)
+ try{
+  show('blocked','<p class="detail">Проверяем подписку…</p>')
+  const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'membership',auth:tg.initData}),signal:ctl.signal})
+  const result=await res.json()
+  if(!res.ok||result.ok!==true){gate(result.error||'Повтори проверку.');return}
+  restore(await readTicket())
+ }catch{gate('Сервер не ответил. Повтори проверку.');return}
+ finally{busy=false;clearTimeout(timer)}
+ if(boxes.length)switchTo(boxes[0]);else login()
+}
 async function start(){
  if(!tg?.initData){show('blocked','<h2 class="detail">Открой Wetterexx Mail в Telegram</h2>');return}
  tg.ready();tg.expand();tg.BackButton?.onClick(back)
  syncColors()
- show('restore','<div class="detail"><h2>Открываем почту…</h2><p></p></div>')
- v.querySelector('p').textContent=address
- restore(await readTicket())
- if(boxes.length)switchTo(boxes[0]);else login()
+ await verifyAccess()
 }
 start()
 </script></body></html>'''
