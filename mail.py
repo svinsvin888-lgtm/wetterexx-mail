@@ -220,16 +220,68 @@ form{padding-top:32px}form h1{margin-bottom:26px}
 #promo:after{content:'';position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));background:#fff;width:132px;height:2px;animation:drain 2s linear forwards;transform-origin:left}
 #promo.done{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}#snow{display:none}}
+:root{--bg:#0b1019;--ink:#f7f9ff;--dim:#aab7ca;--rule:#273040;--panel:#171f2d;--sky:#111c33;--low:#526581;--far:#354865;--fir:#172d39;--roof:#233049;--wall:#694449;--ice:#adc1de;--gold:#ffda8b;--moon:#fff3d4;--wire:#8190a4}
+:root.day{--bg:#f8fafc;--ink:#142238;--dim:#536176;--rule:#d8e0ea;--panel:#edf2f8;--sky:#c3e3fb;--low:#ffedd5;--far:#aec9df;--fir:#24515a;--roof:#354e6b;--wall:#bd5147;--ice:#fff;--gold:#ffb74e;--moon:#fff9cb;--wire:#627a94}
+body{background:var(--bg);color:var(--ink);overflow-x:hidden}
+.day body{color-scheme:light}
+header{height:clamp(150px,45vw,205px);align-items:flex-start;padding-top:12px;gap:6px;isolation:isolate}
+.brand{height:44px;font-size:clamp(15px,4.6vw,19px);gap:8px;white-space:nowrap;margin-right:auto}
+.brand svg{width:28px}
+#ridge{height:100%;width:100%;left:0;overflow:visible}
+#scene{position:absolute;inset:0 -22px;z-index:-1;background:linear-gradient(var(--sky) 32%,var(--low));overflow:hidden;border-radius:0 0 24px 24px}
+#scene:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 68% 63%,#ffddb233,transparent 24%)}
+#snow{position:absolute;z-index:2;mask-image:none;-webkit-mask-image:none}
+#snow i{animation-name:drift}
+@keyframes drift{to{transform:translate(24px,230px)}}
+#actions .icon,#theme{border:1px solid #ffffff36;background:#ffffff12;width:40px;min-height:40px;border-radius:50%;margin:2px 0}
+.day #actions .icon,.day #theme{background:#ffffff70}
+#theme svg{width:20px;height:20px}
+#theme .sun,.day #theme .moon{display:block}
+#theme .moon,.day #theme .sun{display:none}
+.day .stars{opacity:.12}
+.bulb{animation:glow 2.4s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.55}to{opacity:1}}
+@keyframes float{50%{transform:translate(3px,-6px);opacity:.2}}
+.smoke{animation:float 3s ease-in-out infinite}
+body,header,#scene,#ridge *,#view *,#actions *,#theme,#note{transition:background-color .42s,color .38s,border-color .38s,fill .55s,opacity .28s,transform .33s var(--ease)}
+#promo{color:white}#promo small{color:#bbb}
+small,p,.muted,label,#note,.secret button,.empty,.msg .subject,#address,.tabs button{color:var(--dim)}
+input:not([type=checkbox]),.avatar{background:var(--panel);color:var(--ink);border-color:var(--rule)}
+input::placeholder{color:var(--dim)}
+.check input{accent-color:var(--ink)}
+.primary,.current .avatar,.msg .fresh:before{color:var(--bg);background:var(--ink)}
+.tabs,.msg,.link,.line,article{border-color:var(--rule)}
+.tabs .on,.msg .fresh+.clip{color:var(--ink)}
+.tabs .on:after{background:var(--ink)}
+.bar{margin-top:22px}
+form{padding-top:23px}
+#view{overflow-wrap:anywhere}
+#view .msg{animation-duration:.46s}
+#view .box{animation-duration:.45s}
+#view .box:nth-child(2){animation-delay:55ms}
+#view .box:nth-child(3){animation-delay:110ms}
+#view button:active,#theme:active{transform:scale(.96)}
+@media(max-width:355px){main{padding-inline:15px}#scene{inset-inline:-15px}.brand svg{width:23px}.tabs{gap:15px}}
+@media(max-height:550px){header{height:114px}#ridge{height:80%}}
+#scene{background:linear-gradient(#111c33 32%,#526581);border-radius:0}
+#scene:before{content:'';position:absolute;inset:0;background:linear-gradient(#c3e3fb 32%,#ffedd5);opacity:0;transition:opacity .55s}
+.day #scene:before{opacity:1}
+#ridge{bottom:-1px;height:calc(100% + 1px)}
+#scene:after{bottom:1px}
+@media(max-height:550px){#ridge{height:80%}}
 </style></head>
 <body><div id="promo"><small>Реклама</small><button id="skip">Пропустить ›</button><div><svg viewBox="0 0 80 90" fill="none"><path d="M40 4L74 17V40Q74 67 40 85Q6 67 6 40V17Z" stroke="white" stroke-width="3"/><path fill="white" d="M26 27H60L54 36H36V42H51L45 51H36V60L26 66Z"/></svg><strong>FLAFYVPN</strong></div></div>
-<div id="snow" aria-hidden="true"></div><main>
-<header><svg id="ridge" aria-hidden="true" viewBox="0 0 400 83" preserveAspectRatio="none"><defs><path id="pine" d="M0 0L-5 12H-3L-8 21H-5L-11 32H11L5 21H8L3 12H5Z"/></defs>
-<circle cx="301" cy="33" r="13" fill="#eee"/><circle cx="307" cy="28" r="12" fill="#0a0a0a"/>
-<path fill="#292929" d="M0 82L95 73L135 77L201 62L223 69L261 47L288 65L337 50L400 75V83H0Z"/>
-<path fill="#aaa" d="M241 59L261 47L281 60L265 54L269 59L258 52L254 56L254 54Z"/>
-<g fill="#555"><use href="#pine" x="30" y="52"/><use href="#pine" x="46" y="59"/><use href="#pine" x="360" y="48"/><use href="#pine" x="377" y="39"/><use href="#pine" x="394" y="52"/></g>
-<path fill="#151515" stroke="#777" d="M-5 69Q103 84 190 76T305 73T408 60V90H-5Z"/></svg>
-<div class="brand"><svg viewBox="0 0 38 26" fill="currentColor"><path d="M0 2h6l6 15L18 2h3l6 15 5-15h6l-9 22h-5l-5-13-5 13H9Z"/></svg>Wetterexx Mail</div><div id="actions"></div></header>
+<main><header><div id="scene"><div id="snow" aria-hidden="true"></div>
+<svg id="ridge" aria-hidden="true" viewBox="0 0 400 180" preserveAspectRatio="none">
+<defs>
+<g id="tree"><path fill="var(--fir)" d="M0 0L-10 21L-6 20L-15 33L-10 32L-20 48Q0 53 20 48L10 32L15 33L6 20L10 21Z"/><path fill="var(--ice)" d="M0 0L-8 16L-2 13L2 16L4 13L8 16ZM-7 22L-14 32L-4 28L1 31L8 28L14 32L8 22L6 25L0 22L-4 25ZM-12 36L-19 47L-10 43L-4 45L0 42L7 46L12 43L19 47L13 37L10 40L3 37L-4 40Z"/></g>
+<g id="house"><path fill="var(--wall)" d="M0 20L22 1L44 20V43H0Z"/><path fill="var(--roof)" d="M30 12V3H37V18ZM-5 21L22 -3L49 21H41L22 5L3 21Z"/><path stroke="var(--ice)" stroke-width="5" stroke-linecap="round" fill="none" d="M-5 18L22 -5L49 18"/><path fill="var(--gold)" d="M6 24H14V34H6ZM30 24H38V34H30ZM19 13H25V19H19Z"/><path fill="var(--roof)" d="M18 42V26H26V42Z"/></g>
+<path id="spark" d="M0 -6L1 -1L5 0L1 1L0 6L-1 1L-5 0L-1 -1Z"/>
+</defs><g class="stars" fill="#fff"><use href="#spark" transform="translate(15 93) scale(.65)"/><use href="#spark" transform="translate(90 110) scale(.65)"/><use href="#spark" transform="translate(128 84) scale(.65)"/><use href="#spark" transform="translate(201 110) scale(.65)"/><use href="#spark" transform="translate(238 76) scale(.65)"/><use href="#spark" transform="translate(306 90) scale(.65)"/><use href="#spark" transform="translate(364 82) scale(.65)"/></g><circle cx="276" cy="102" r="25" fill="var(--moon)" opacity=".15"/><circle cx="276" cy="102" r="18" fill="var(--moon)"/>
+<path fill="var(--far)" d="M0 124L62 99L99 126L150 105L171 121L220 98L268 126L327 101L400 128V180H0Z"/>
+<path fill="var(--ice)" opacity=".6" d="M190 112L220 98L248 114L223 106L226 112L214 105ZM305 110L327 101L359 113L327 107L323 111L320 107Z"/><use href="#tree" transform="translate(0 134.28) scale(0.28)"/><use href="#tree" transform="translate(15 123.5) scale(0.5)"/><use href="#tree" transform="translate(30 112.72) scale(0.72)"/><use href="#tree" transform="translate(45 126.195) scale(0.44500000000000006)"/><use href="#tree" transform="translate(60 115.41499999999999) scale(0.665)"/><use href="#tree" transform="translate(75 128.89) scale(0.39)"/><use href="#tree" transform="translate(90 118.11) scale(0.6100000000000001)"/><use href="#tree" transform="translate(105 131.585) scale(0.335)"/><use href="#tree" transform="translate(120 120.80499999999999) scale(0.555)"/><use href="#tree" transform="translate(135 134.28) scale(0.28)"/><use href="#tree" transform="translate(150 123.5) scale(0.5)"/><use href="#tree" transform="translate(165 112.72) scale(0.72)"/><use href="#tree" transform="translate(180 126.195) scale(0.44500000000000006)"/><use href="#tree" transform="translate(195 115.41499999999999) scale(0.665)"/><use href="#tree" transform="translate(210 128.89) scale(0.39)"/><use href="#tree" transform="translate(225 118.11) scale(0.6100000000000001)"/><use href="#tree" transform="translate(240 131.585) scale(0.335)"/><use href="#tree" transform="translate(255 120.80499999999999) scale(0.555)"/><use href="#tree" transform="translate(270 134.28) scale(0.28)"/><use href="#tree" transform="translate(285 123.5) scale(0.5)"/><use href="#tree" transform="translate(300 112.72) scale(0.72)"/><use href="#tree" transform="translate(315 126.195) scale(0.44500000000000006)"/><use href="#tree" transform="translate(330 115.41499999999999) scale(0.665)"/><use href="#tree" transform="translate(345 128.89) scale(0.39)"/><use href="#tree" transform="translate(360 118.11) scale(0.6100000000000001)"/><use href="#tree" transform="translate(375 131.585) scale(0.335)"/><use href="#tree" transform="translate(390 120.80499999999999) scale(0.555)"/><use href="#tree" transform="translate(405 134.28) scale(0.28)"/><path fill="var(--ice)" d="M0 143Q80 127 180 145T400 135V180H0Z"/>
+<path class="smoke" d="M196 113Q184 107 191 101T185 90" fill="none" stroke="white" opacity=".55" stroke-linecap="round" stroke-width="3"/><use href="#house" transform="translate(107 123) scale(0.75)"/><use href="#house" transform="translate(158 111) scale(1.1)"/><use href="#house" transform="translate(218 125) scale(0.78)"/><use href="#house" transform="translate(300 127) scale(0.65)"/><use href="#tree" transform="translate(4 83) scale(1.6)"/><use href="#tree" transform="translate(32 103) scale(1.25)"/><use href="#tree" transform="translate(59 79) scale(1.75)"/><use href="#tree" transform="translate(88 124) scale(0.8)"/><use href="#tree" transform="translate(145 126) scale(0.64)"/><use href="#tree" transform="translate(275 110) scale(1)"/><use href="#tree" transform="translate(342 101) scale(1.3)"/><use href="#tree" transform="translate(382 78) scale(1.7)"/><use href="#tree" transform="translate(404 110) scale(1.2)"/><path d="M36 135Q57 145 79 133M45 115Q60 123 72 114" fill="none" stroke="#f8d78a"/><path fill="#ffdd86" d="M59 69L61 75L68 75L63 79L65 86L59 82L53 86L55 79L50 75L57 75Z"/><circle cx="59" cy="100" r="2.6" fill="#ff5955"/><circle cx="48" cy="118" r="2.6" fill="#ffda75"/><circle cx="68" cy="116" r="2.6" fill="#ff5955"/><circle cx="55" cy="128" r="2.6" fill="#ffda75"/><circle cx="40" cy="136" r="2.6" fill="#ff5955"/><circle cx="65" cy="140" r="2.6" fill="#ffda75"/><circle cx="74" cy="136" r="2.6" fill="#ff5955"/><circle cx="53" cy="149" r="2.6" fill="#ffda75"/><path fill="var(--bg)" d="M0 150Q50 173 119 158T248 159T400 144V180H0Z"/>
+<path d="M0 53Q100 88 200 53Q300 88 400 53" fill="none" stroke="var(--wire)" stroke-width="1.2"/><g transform="translate(10 56.33)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ff7770" style="animation-delay:-0.0s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(30 61.92)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ffe393" style="animation-delay:-0.6s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(50 66.12)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#78d8c0" style="animation-delay:-1.2s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(70 68.92)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ffbe65" style="animation-delay:-1.7999999999999998s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(90 70.33)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ff7770" style="animation-delay:-2.4s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(110 70.33)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ffe393" style="animation-delay:-0.0s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(130 68.92)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#78d8c0" style="animation-delay:-0.6s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(150 66.12)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ffbe65" style="animation-delay:-1.2s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(170 61.92)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ff7770" style="animation-delay:-1.7999999999999998s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(190 56.33)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ffe393" style="animation-delay:-2.4s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(210 56.33)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#78d8c0" style="animation-delay:-0.0s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(230 61.92)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ffbe65" style="animation-delay:-0.6s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(250 66.12)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ff7770" style="animation-delay:-1.2s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(270 68.92)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ffe393" style="animation-delay:-1.7999999999999998s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(290 70.33)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#78d8c0" style="animation-delay:-2.4s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(310 70.33)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ffbe65" style="animation-delay:-0.0s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(330 68.92)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ff7770" style="animation-delay:-0.6s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(350 66.12)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ffe393" style="animation-delay:-1.2s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(370 61.92)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#78d8c0" style="animation-delay:-1.7999999999999998s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g><g transform="translate(390 56.33)"><path d="M0 0V5" stroke="var(--wire)" stroke-width="2"/><g class="bulb" fill="#ffbe65" style="animation-delay:-2.4s"><circle cy="7" r="7" opacity=".13"/><ellipse cy="7" rx="2.4" ry="3.6"/></g></g></svg></div><div class="brand"><svg viewBox="0 0 38 26" fill="currentColor"><path d="M0 2h6l6 15L18 2h3l6 15 5-15h6l-9 22h-5l-5-13-5 13H9Z"/></svg>Wetterexx Mail</div><button type="button" id="theme" aria-label="Сменить тему"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.3"/><path d="M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.5 6.5M17.5 17.5L19 19M5 19L6.5 17.5M17.5 6.5L19 5"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14A9 9 0 0 1 10 4A8.8 8.8 0 1 0 20 14Z"/></svg></button><div id="actions"></div></header>
 <div id="note" role="status"></div><div id="view"></div></main>
 <script nonce="NONCE">
 const tg=window.Telegram?.WebApp, el=id=>document.getElementById(id), v=el('view'), note=el('note'), actions=el('actions')
@@ -262,8 +314,19 @@ async function forget(){
  return true
 }
 function show(where,html){
+ const prior=page,oldTab=v.querySelector('.tabs .on')?.offsetLeft
  page=where;note.textContent='';actions.replaceChildren();v.innerHTML=html;scrollTo(0,0)
- if(!reduced.matches&&v.animate)v.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})
+ if(!reduced.matches&&v.animate){
+  const leaving=where==='inbox'&&['letter','settings'].includes(prior)
+  const dx=leaving?-24:where==='settings'||where==='letter'?24:0
+  const opts={duration:440,easing:'cubic-bezier(.17,.8,.2,1)'}
+  v.getAnimations().forEach(a=>a.cancel())
+  if(where!==prior)v.animate([{opacity:0,transform:'translate('+dx+'px,'+(dx?0:12)+'px)'},{opacity:1,transform:'none'}],opts)
+  else if(where==='inbox')requestAnimationFrame(()=>{
+    const current=v.querySelector('.tabs .on')
+    if(current&&oldTab!=null&&'pseudoElement' in KeyframeEffect.prototype)current.animate([{transform:'translateX('+(oldTab-current.offsetLeft)+'px)'},{transform:'none'}],{...opts,pseudoElement:'::after'})
+  })
+ }
  if(where==='login'&&ticket)actions.append(button('Назад',account))
  else if(ticket&&where!=='settings'&&where!=='exit')actions.append(button('Аккаунт',account,'icon','user'))
  if(tg?.BackButton){if(['letter','settings'].includes(where)||(where==='login'&&ticket))tg.BackButton.show();else tg.BackButton.hide()}
@@ -277,13 +340,26 @@ function dismiss(){
 }
 el('skip').onclick=dismiss;setTimeout(dismiss,2000)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const themeButton=el('theme'),themeKey='wetterexx_theme'
+function syncColors(){
+ const day=document.documentElement.classList.contains('day')
+ themeButton.setAttribute('aria-label',day?'Тёмная тема':'Светлая тема')
+ try{if(tg?.isVersionAtLeast?.('6.9')){tg.setHeaderColor(day?'#c3e3fb':'#111c33');tg.setBackgroundColor(day?'#f8fafc':'#0b1019')}}catch{}
+}
+document.documentElement.classList.toggle('day',local(themeKey)==='day')
+syncColors()
+themeButton.onclick=()=>{
+ const light=document.documentElement.classList.toggle('day')
+ mark(themeKey,light?'day':'night');syncColors()
+ if(!reduced.matches&&themeButton.animate)themeButton.animate([{transform:'rotate(-65deg) scale(.8)'},{transform:'rotate(0) scale(1)'}],{duration:480,easing:'cubic-bezier(.15,.82,.25,1)'})
+}
 let snowy=local('winter')!=='off',boxes=[]
 function snow(){
  const sky=el('snow');sky.replaceChildren()
  if(!snowy||reduced.matches)return
  for(let i=0;i<62;i++){
   const dot=document.createElement('i'),size=1+Math.random()*2.4
-  dot.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(Math.random()*108-8)+'%;opacity:'+size*.23+';animation-duration:'+(26/size)+'s;animation-delay:-'+Math.random()*30+'s'
+  dot.style.cssText='width:'+size+'px;height:'+size+'px;left:'+(Math.random()*108-8)+'%;opacity:'+size*.23+';animation-duration:'+(17/size)+'s;animation-delay:-'+Math.random()*30+'s'
   sky.append(dot)
  }
 }
@@ -310,8 +386,11 @@ function selectBox(box){
 }
 function switchTo(box){
  selectBox(box)
- show('restore','<p class="detail">Открываем почту…</p>')
- v.append(button('Обновить',()=>load(),'line'),button('Мои ящики',account,'line'))
+ show('restore','<div class="detail"><h2>Открываем почту…</h2><p></p></div>')
+ v.querySelector('p').textContent=address
+ const retry=document.createElement('div')
+ retry.hidden=true;retry.id='retry'
+ retry.append(button('Обновить',()=>load(),'line'),button('Мои ящики',account,'line'));v.append(retry)
  load()
 }
 async function logout(expired=false){
@@ -368,7 +447,7 @@ async function request(action,data,done){
  }
  await done(result)
  }catch(e){if(n===epoch||page==='login')note.textContent=e.name==='AbortError'?'Сервер долго отвечает. Попробуй ещё раз.':e.message}
- finally{busy=false;clearTimeout(timer);document.body.classList.remove('loading')}
+ finally{busy=false;if(el('retry'))el('retry').hidden=false;clearTimeout(timer);document.body.classList.remove('loading')}
 }
 function load(append=false,credentials=null,keep=false,tab=filter){
  request('list',{filter:tab,before:append?more:0,...(credentials?{...credentials,ticket:'',version:''}:{})},async r=>{
@@ -420,8 +499,9 @@ function openMail(m){
 async function start(){
  if(!tg?.initData){show('blocked','<h2 class="detail">Открой Wetterexx Mail в Telegram</h2>');return}
  tg.ready();tg.expand();tg.BackButton?.onClick(back)
- if(tg.isVersionAtLeast?.('6.9')){tg.setHeaderColor('#0a0a0a');tg.setBackgroundColor('#0a0a0a')}
- show('restore','<p class="detail">Открываем почту…</p>')
+ syncColors()
+ show('restore','<div class="detail"><h2>Открываем почту…</h2><p></p></div>')
+ v.querySelector('p').textContent=address
  restore(await readTicket())
  if(boxes.length)switchTo(boxes[0]);else login()
 }
